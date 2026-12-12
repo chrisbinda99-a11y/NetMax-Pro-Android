@@ -1,0 +1,6 @@
+{
+  "name": "NetMax Pro",
+  "description": "NetMax Pro Android // WireGuard Edition (v2.2.0) – Native WireGuard VPN-Engine, wissenschaftlicher MTU-/Config-Optimizer und Android Anti-Doze Guard mit Zero-Phone-Home-Datenschutz.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

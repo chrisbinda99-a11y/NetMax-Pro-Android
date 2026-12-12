@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Never back up encrypted WireGuard private keys or config vault to cloud -->
+    <exclude domain="file" path="vault/" />
+    <exclude domain="sharedpref" path="netmax_secure_prefs.xml" />
+</full-backup-content>

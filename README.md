@@ -1,11 +1,62 @@
-<div align="center">
+# NetMax Pro Android // WireGuard Edition (v2.2.0)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Native Android-App (**Kotlin + Jetpack Compose + Material 3**) passend zur Win11 NetMax Pro Edition (v2.2.0) – mit echter WireGuard-VPN-Engine (`com.wireguard.android:tunnel` / `GoBackend`), wissenschaftlichem Path-MTU-/Config-Optimizer und echtem Android Anti-Doze Guard.
 
-  <h1>Built with AI Studio</h2>
+---
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Datenschutz & Grundprinzipien
+- **Zero-Phone-Home:** `0` automatische Internet-Aufrufe beim App-Start oder im Leerlauf (kein Tracking, keine Analytics, kein automatischer IP-Check).
+- **Manuelle IP-Telemetrie:** `api.ipify.org` wird ausschließlich nach explizitem Tippen auf **„Telemetrie prüfen“** abgefragt.
+- **Lokaler AES-256-GCM Tresor:** Alle WireGuard-Profile & Backups liegen verschlüsselt im Android Keystore (`vault/profiles.enc`) – komplett ohne Cloud-Backup (`allowBackup="false"`). Temporäre Export-Caches werden beim Start und beim Löschen eines Profils automatisch bereinigt.
+- **Strikte Key-Maskierung:** `PrivateKey`, `PresharedKey` und `PublicKey` werden in der UI, in Vorher/Nachher-Diffs, in der Live-Diagnose-Konsole und beim Kopieren in die Zwischenablage **immer** als `[REDACTED]` maskiert.
+- **Keine Fake-Funktionen:** Ausschließlich echte, technisch wirksame Android-APIs (`GoBackend` `VpnService`, `ConnectivityManager.NetworkCallback`, `PowerManager.isIgnoringBatteryOptimizations()`, `Settings.ACTION_VPN_SETTINGS`, ICMP DF-Flag PMTUD).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+---
 
-</div>
+## 3-Schritte-Anleitung: APK aufs Android-Smartphone installieren
+
+### Weg A: Vollautomatisch über GitHub Actions (ohne lokales Android Studio!)
+1. **Repository auf GitHub hochladen:** Pushe dieses Projekt in dein eigenes GitHub-Repository.
+2. **APK herunterladen:** Öffne auf GitHub den Tab **Actions → Build NetMax Pro Android APK → neuester Lauf** (oder klicke rechts auf *Run workflow*) und lade unten das Artifact **`NetMaxPro-Android-debug-apk`** herunter (entpacke die ZIP → `NetMaxPro-Android-debug.apk`).
+3. **Auf Android installieren:** Kopiere `NetMaxPro-Android-debug.apk` auf dein Smartphone (z. B. per USB oder lokalem WLAN), tippe die Datei an und erlaube einmalig *„Aus dieser Quelle installieren“*.
+
+### Weg B: Lokal unter Windows (1-Klick-Skript)
+1. Stelle sicher, dass **Java 17 (Temurin JDK)** und das **Android SDK** installiert sind.
+2. Doppelklicke auf **`1_KLICK_BUILD_APK.bat`** im Projekt-Stammverzeichnis (prüft Java & Android SDK, führt alle Tests aus und baut die APK).
+3. Nach dem erfolgreichen Durchlauf liegt die fertige **`NetMaxPro-Android-debug.apk`** direkt neben dem Skript.
+
+---
+
+## Bedienungsanleitung (Kurzfassung – auch in der App über `?`)
+
+### 1. WireGuard-`.conf` oder FRITZ!Box-QR-Code importieren
+- Im Tab **Dashboard** auf **`.conf`** (Android Storage Access Framework, ohne Speicherberechtigung), **`QR-Code`** (100 % Offline-Kamera oder QR-Screenshot per Photo Picker) oder **`Einfügen`** tippen.
+- Über **`Export .conf`** oder **`Teilen`** kannst du optimierte Konfigurationen jederzeit auch in der offiziellen WireGuard-App nutzen.
+
+### 2. Wissenschaftlichen VPN-Optimizer anwenden (PMTUD & MTU)
+- Im Tab **VPN-Optimizer** das Zielprofil (*Auto-PMTUD*, *Mobilfunk 5G/LTE*, *Heim-WLAN/PPPoE* oder *Ethernet/Standard*) sowie den Overhead (*IPv4 60 B* oder *Dual-Stack / IPv6-Reserve 80 B*) wählen.
+- Auf **„Wissenschaftliche Analyse starten“** tippen → prüft Path-MTU (`ping -M do` mit Interface-MTU-Fallback), `PersistentKeepalive` (`25 s` gegen Mobilfunk-CGNAT), `PresharedKey`, DNS- & IPv6-Konflikte sowie `AllowedIPs` und zeigt Score (`0–100`) samt `[REDACTED]`-Diff.
+- Mit **„Wissenschaftliche Optimierung anwenden“** übernehmen (ein verschlüsseltes Backup wird automatisch angelegt und lässt sich mit 1 Tippen wiederherstellen).
+
+### 3. Android Anti-Doze & Always-On VPN aktivieren
+- Im Tab **System & Konsole**:
+  - **Akku-Optimierung freigeben:** Öffnet die Android-Akku-Ausnahme (`PowerManager`), damit der VPN-Tunnel im Standby nicht durch Doze-Mode pausiert wird.
+  - **Android VPN-Menü:** Öffnet direkt `Settings.ACTION_VPN_SETTINGS` für *Durchgehend aktives VPN (Always-On)* und *Verbindungen ohne VPN blockieren (Kill-Switch)*.
+
+### 4. Handshake-FAQ (FRITZ!Box & Heim-WLAN)
+Wenn du zu Hause direkt im WLAN deiner eigenen **FRITZ!Box** bist und gleichzeitig den WireGuard-Tunnel zu genau dieser FRITZ!Box startest, blockieren viele Router das interne Zurückleiten (**NAT-Loopback**). *„Kein Handshake“* ist im eigenen Heim-WLAN daher völlig normal.
+
+**Echter Tunnel-Test in 5 Sekunden:**
+1. **WLAN am Smartphone kurz AUS** schalten (auf **5G / LTE** wechseln).
+2. In NetMax Pro auf **Tunnel starten** (oder **Neustart**) tippen.
+3. Kurz eine Webseite öffnen – die Handshake-Anzeige springt auf **`vor 1 s`**.
+
+---
+
+## Projektstruktur & Tests
+- `app/src/main/java/com/example/core/`: `KeyRedactor`, `WireGuardConfigParser`, `MtuOptimizerEngine`, `SecureProfileStorage`, `DiagnosticLogger`, `ZeroPhoneHomeGuard`, `NetworkTelemetryCollector`
+- `app/src/main/java/com/example/vpn/`: `WireGuardController` (`GoBackend`), `NetMaxTunnelService` (Foreground-Status-Notification), `QrCodeDecoder` (100 % offline ZXing)
+- `app/src/main/java/com/example/ui/`: Material 3 Navy/Slate Theme, `NetMaxViewModel`, `DashboardScreen`, `OptimizerScreen`, `SystemConsoleScreen`, `HelpFaqBottomSheet`, `QrScannerDialog`
+- `.github/workflows/build-android-apk.yml`: Automatischer Test- & APK-Builder auf GitHub Actions
+- `1_KLICK_BUILD_APK.bat`: Lokales Windows-Build-Skript (reines ASCII + CRLF)
+- Alle Unit- & Robolectric-UI-Tests ausführen: `./gradlew :app:testDebugUnitTest`

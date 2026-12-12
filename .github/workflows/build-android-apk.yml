@@ -1,0 +1,85 @@
+name: Build NetMax Pro Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: 'Optional auch Release-APK bauen (benoetigt Signing-Secrets)'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  build-apk:
+    name: Test & Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: JDK 17 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle-Cache aktivieren
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Debug-Keystore sicherstellen (fuer reproduzierbare Debug-Signatur)
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Ausfuehrungsrechte fuer Gradle Wrapper setzen
+        run: chmod +x ./gradlew
+
+      - name: Unit-Tests ausfuehren (MTU, Parser, Redaction, Zero-Phone-Home)
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Debug-APK bauen
+        run: ./gradlew :app:assembleDebug
+
+      - name: APK umbenennen in NetMaxPro-Android-debug.apk
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/NetMaxPro-Android-debug.apk
+          ls -lh dist/NetMaxPro-Android-debug.apk
+
+      - name: Debug-APK als GitHub-Actions-Artifact hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetMaxPro-Android-debug-apk
+          path: dist/NetMaxPro-Android-debug.apk
+          retention-days: 30
+
+      - name: Optional Release-APK bauen
+        if: ${{ inputs.build_release == true }}
+        env:
+          KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleRelease
+          cp app/build/outputs/apk/release/*.apk dist/NetMaxPro-Android-release.apk || true
+
+      - name: Optional Release-APK hochladen
+        if: ${{ inputs.build_release == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetMaxPro-Android-release-apk
+          path: dist/NetMaxPro-Android-release.apk
+          if-no-files-found: ignore
+          retention-days: 30

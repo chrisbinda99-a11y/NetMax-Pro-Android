@@ -1,0 +1,32 @@
+# Strict Privacy & Security Exclusions (Never commit WireGuard configs, keys, or logs!)
+*.conf
+*.conf.bak
+*.bak
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.log
+local.properties
+.env
+
+# Android & Gradle Build Artifacts
+*.iml
+.gradle/
+.kotlin/
+build/
+app/build/
+dist/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# IDE & OS Files
+.idea/
+.DS_Store
+Thumbs.db
+.android-preview/
+.build-outputs/

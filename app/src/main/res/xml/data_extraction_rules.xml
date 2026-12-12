@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Strict privacy: never upload WireGuard private keys to cloud backup -->
+        <exclude domain="file" path="vault/" />
+        <exclude domain="sharedpref" path="netmax_secure_prefs.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="vault/" />
+        <exclude domain="sharedpref" path="netmax_secure_prefs.xml" />
+    </device-transfer>
+</data-extraction-rules>
