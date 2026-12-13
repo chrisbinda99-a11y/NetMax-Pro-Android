@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Tiktakticus
+
 package com.example
 
 import com.example.core.AuditSeverity
@@ -36,7 +39,7 @@ class NetMaxCoreUnitTest {
         PublicKey = $samplePublicKey
         PresharedKey = $samplePresharedKey
         AllowedIPs = 192.168.178.0/24, 0.0.0.0/0
-        Endpoint = example.myfritz.net:51820
+        Endpoint = fritzbox.example.invalid:51820
     """.trimIndent()
 
     @Test
@@ -69,7 +72,7 @@ class NetMaxCoreUnitTest {
         assertEquals(listOf("192.168.178.1", "fd00::1"), cfg.iface.dnsServers)
         assertEquals(samplePublicKey, cfg.peer.publicKey)
         assertEquals(samplePresharedKey, cfg.peer.presharedKey)
-        assertEquals("example.myfritz.net", cfg.endpointHost())
+        assertEquals("fritzbox.example.invalid", cfg.endpointHost())
 
         // Missing PrivateKey must fail cleanly
         val invalid = WireGuardConfigParser.parse("[Interface]\nAddress = 10.0.0.2/32\n[Peer]\nPublicKey = $samplePublicKey\nAllowedIPs = 0.0.0.0/0")

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Tiktakticus
+
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -425,6 +428,54 @@ fun SystemConsoleScreen(
                             Text("Leeren", maxLines = 1, style = MaterialTheme.typography.labelMedium)
                         }
                     }
+                }
+            }
+        }
+
+        // 5. Info, Lizenz & Rechtliche Hinweise Footer Card
+        item {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("license_legal_card"),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, colors.borderSubtle)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Info, Lizenz & Rechtliche Hinweise (v2.2.0)",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        com.example.ui.components.TiktakticusAvatar(size = 22.dp)
+                        Text(
+                            text = "MIT © 2026 Tiktakticus",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFamily = MonoFontFamily,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = colors.actionBlue
+                        )
+                    }
+                    Text(
+                        text = "Kein offizielles WireGuard®-Produkt · WireGuard ist eine eingetragene Marke von Jason A. Donenfeld.\n" +
+                            "Nutzung auf eigene Gefahr (keine Gewährleistung gemäß MIT-Lizenz).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Open-Source-Hinweise (Apache-2.0): com.wireguard.android:tunnel, Jetpack Compose & Material 3, AndroidX CameraX, ZXing Core.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textMuted
+                    )
                 }
             }
         }

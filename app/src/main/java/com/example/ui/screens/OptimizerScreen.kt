@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Tiktakticus
+
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke

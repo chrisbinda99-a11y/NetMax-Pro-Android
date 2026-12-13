@@ -1,4 +1,6 @@
 @echo off
+REM SPDX-License-Identifier: MIT
+REM Copyright (c) 2026 Tiktakticus
 setlocal enabledelayedexpansion
 title NetMax Pro Android // 1-Klick APK Builder
 
@@ -8,11 +10,11 @@ echo   Lokaler Windows 1-Klick APK Builder
 echo ============================================================
 echo.
 
-REM 1. Pruefe Java 17+
+REM 1. Pruefe Java 21 (erforderlich fuer Gradle 9.3 / AGP 9.1)
 where java >nul 2>&1
 if errorlevel 1 (
     echo [FEHLER] Java wurde nicht im PATH gefunden.
-    echo Bitte installiere Temurin JDK 17 oder setze JAVA_HOME.
+    echo Bitte installiere Temurin JDK 21 oder setze JAVA_HOME.
     echo Download: https://adoptium.net/
     echo.
     pause
@@ -44,12 +46,17 @@ if "%ANDROID_HOME%"=="" (
 echo [OK] Android SDK: %ANDROID_HOME%
 
 REM 3. Pruefe Gradle Wrapper
+set "GRADLE_CMD=gradlew.bat"
 if not exist "gradlew.bat" (
-    echo [FEHLER] gradlew.bat nicht im Projektordner gefunden.
-    echo Bitte fuehre dieses Skript direkt im Projekt-Stammverzeichnis aus.
-    echo.
-    pause
-    exit /b 1
+    where gradle >nul 2>&1
+    if errorlevel 1 (
+        echo [FEHLER] gradlew.bat und gradle wurden nicht gefunden.
+        echo Bitte fuehre dieses Skript direkt im Projekt-Stammverzeichnis aus.
+        echo.
+        pause
+        exit /b 1
+    )
+    set "GRADLE_CMD=gradle"
 )
 
 REM 4. Pruefe Debug-Keystore
@@ -66,7 +73,7 @@ if not exist "debug.keystore" (
 
 echo.
 echo [SCHRITT 1/2] Starte Unit-Tests ...
-call gradlew.bat :app:testDebugUnitTest
+call %GRADLE_CMD% :app:testDebugUnitTest
 if errorlevel 1 (
     echo.
     echo [FEHLER] Unit-Tests sind fehlgeschlagen!
@@ -76,7 +83,7 @@ if errorlevel 1 (
 
 echo.
 echo [SCHRITT 2/2] Baue installierbare Debug-APK ...
-call gradlew.bat :app:assembleDebug
+call %GRADLE_CMD% :app:assembleDebug
 if errorlevel 1 (
     echo.
     echo [FEHLER] APK-Build fehlgeschlagen! Details siehe oben.

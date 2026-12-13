@@ -21,7 +21,7 @@ Native Android-App (**Kotlin + Jetpack Compose + Material 3**) passend zur Win11
 3. **Auf Android installieren:** Kopiere `NetMaxPro-Android-debug.apk` auf dein Smartphone (z. B. per USB oder lokalem WLAN), tippe die Datei an und erlaube einmalig *„Aus dieser Quelle installieren“*.
 
 ### Weg B: Lokal unter Windows (1-Klick-Skript)
-1. Stelle sicher, dass **Java 17 (Temurin JDK)** und das **Android SDK** installiert sind.
+1. Stelle sicher, dass **Java 21 (Temurin JDK)** und das **Android SDK** installiert sind.
 2. Doppelklicke auf **`1_KLICK_BUILD_APK.bat`** im Projekt-Stammverzeichnis (prüft Java & Android SDK, führt alle Tests aus und baut die APK).
 3. Nach dem erfolgreichen Durchlauf liegt die fertige **`NetMaxPro-Android-debug.apk`** direkt neben dem Skript.
 
@@ -60,3 +60,16 @@ Wenn du zu Hause direkt im WLAN deiner eigenen **FRITZ!Box** bist und gleichzeit
 - `.github/workflows/build-android-apk.yml`: Automatischer Test- & APK-Builder auf GitHub Actions
 - `1_KLICK_BUILD_APK.bat`: Lokales Windows-Build-Skript (reines ASCII + CRLF)
 - Alle Unit- & Robolectric-UI-Tests ausführen: `./gradlew :app:testDebugUnitTest`
+
+---
+
+## Lizenz, Marken- & Open-Source-Hinweise
+- **Lizenz & Copyright:** `MIT © 2026 Tiktakticus` (vollständiger Lizenztext siehe [`LICENSE`](LICENSE)).
+- **Markenhinweis:** Kein offizielles WireGuard®-Produkt · WireGuard ist eine eingetragene Marke von Jason A. Donenfeld.
+- **Haftungsausschluss:** Nutzung auf eigene Gefahr (keine Gewährleistung gemäß MIT-Lizenz).
+- **Verwendete Open-Source-Bibliotheken (Apache-2.0):**
+  - `com.wireguard.android:tunnel` (WireGuard GoBackend)
+  - Android Jetpack Compose & Material 3
+  - AndroidX CameraX
+  - ZXing Core (100 % Offline-QR-Decodierung)
+- **Entwickler-Avatar (optional):** Lege dein Avatar-Bild (empfohlen `96×96 px`, `.webp` oder `.png`) als `app/src/main/res/drawable/tiktakticus_avatar.webp` ab – die App lädt es automatisch im Copyright-Footer (`22 dp`) und im Info-&-Lizenz-Bereich (`60 dp`).

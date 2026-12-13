@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Tiktakticus
+
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
@@ -145,6 +148,58 @@ fun HelpFaqBottomSheet(
                     "• PrivateKey, PresharedKey und PublicKey werden in UI, Diffs, Konsole und beim Kopieren immer als [REDACTED] maskiert.\n" +
                     "• Optimierte .conf-Dateien lassen sich über „Export .conf“ oder „Teilen“ auch parallel in der offiziellen WireGuard-App nutzen."
             )
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("help_license_card"),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, colors.actionBlue.copy(alpha = 0.35f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        TiktakticusAvatar(size = 60.dp, borderWidth = 1.5.dp)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "INFO & LIZENZ",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
+                                color = colors.actionBlue,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "MIT © 2026 Tiktakticus",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "NetMax Pro Android // WireGuard Edition v2.2.0",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "Kein offizielles WireGuard®-Produkt · WireGuard ist eine eingetragene Marke von Jason A. Donenfeld.\n" +
+                            "Nutzung auf eigene Gefahr (keine Gewährleistung gemäß MIT-Lizenz).\n\n" +
+                            "Verwendete Open-Source-Bibliotheken (Apache-2.0):\n" +
+                            "• com.wireguard.android:tunnel (WireGuard GoBackend)\n" +
+                            "• Android Jetpack Compose & Material 3\n" +
+                            "• AndroidX CameraX (lokaler QR-Scanner)\n" +
+                            "• ZXing Core (Offline-QR-Decodierung)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(6.dp))
         }
