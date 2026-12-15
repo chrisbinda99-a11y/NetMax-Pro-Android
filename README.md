@@ -1,86 +1,127 @@
 # NetMax Pro Android // WireGuard Edition (v2.2.0)
 
-Native Android-App (**Kotlin + Jetpack Compose + Material 3**) – mit echter WireGuard-VPN-Engine (`com.wireguard.android:tunnel` / `GoBackend`), wissenschaftlichem Path-MTU-/Config-Optimizer, integriertem **Event Horizon AI DNS-Blackhole** (100 % Offline-KI, Zero-MITM, Zero-Breakage) und echtem Android Anti-Doze Guard.
+> **Native Android WireGuard®-VPN-App mit wissenschaftlichem Path-MTU-Optimizer, 100 % lokalem Event Horizon AI DNS-Blackhole, AES-256-GCM Keystore-Tresor und strikter Zero-Phone-Home-Garantie.**
+
+![Version](https://img.shields.io/badge/Version-2.2.0-38BDF8?style=flat-square)
+![Platform](https://img.shields.io/badge/Platform-Android%207.0%2B%20(API%2024--36)-10B981?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
+![Privacy](https://img.shields.io/badge/Telemetry-Zero--Phone--Home-10B981?style=flat-square)
+![AI](https://img.shields.io/badge/Event%20Horizon%20AI-100%25%20Offline-F59E0B?style=flat-square)
 
 ---
 
-## Datenschutz & Grundprinzipien
-- **Zero-Phone-Home:** `0` automatische Internet-Aufrufe beim App-Start oder im Leerlauf (kein Tracking, keine Analytics, kein automatischer IP-Check).
-- **Manuelle IP-Telemetrie:** `api.ipify.org` wird ausschließlich nach explizitem Tippen auf **„Telemetrie prüfen“** abgefragt.
-- **Lokaler AES-256-GCM Tresor:** Alle WireGuard-Profile & Backups liegen verschlüsselt im Android Keystore (`vault/profiles.enc`) – komplett ohne Cloud-Backup (`allowBackup="false"`). Temporäre Export-Caches werden beim Start und beim Löschen eines Profils automatisch bereinigt.
-- **Strikte Key-Maskierung:** `PrivateKey`, `PresharedKey` und `PublicKey` werden in der UI, in Vorher/Nachher-Diffs, in der Live-Diagnose-Konsole und beim Kopieren in die Zwischenablage **immer** als `[REDACTED]` maskiert.
-- **Keine Fake-Funktionen:** Ausschließlich echte, technisch wirksame Android-APIs (`GoBackend` `VpnService`, `ConnectivityManager.NetworkCallback`, `PowerManager.isIgnoringBatteryOptimizations()`, `Settings.ACTION_VPN_SETTINGS`, ICMP DF-Flag PMTUD).
+## Was ist NetMax Pro Android?
+
+**NetMax Pro Android** ist eine native Open-Source-App (**Kotlin + Jetpack Compose + Material 3**) für datenschutzbewusste Nutzer, die eigene **WireGuard®-Tunnel** (z. B. zur heimischen FRITZ!Box oder einem eigenen Server) zuverlässig betreiben, wissenschaftlich gegen Mobilfunk-Fragmentierung und CGNAT-Abbrüche optimieren und zusätzlich vor Tracking, CNAME-Cloaking sowie Malware-Domains schützen möchten – komplett ohne Werbung, ohne Cloud-Zwang und ohne Root-Rechte.
+
+```mermaid
+flowchart LR
+    UI["Jetpack Compose Material 3 UI\n(Dashboard | Optimizer | Blackhole | System)"]
+    VAULT["AES-256-GCM Android Keystore\n(vault/profiles.enc, allowBackup=false)"]
+    WG["WireGuard GoBackend VpnService\n(Auto-Reconnect & Live-Telemetrie)"]
+    OPT["MtuOptimizerEngine\n(ICMP DF PMTUD, 60B/80B, Audit, Backup)"]
+    EH["Event Horizon AI DNS-Blackhole\n(127.0.0.1:5353 RFC 1035/8914, Offline-KI)"]
+    DOH["DoH Upstream (RFC 8484)\nQuad9 / Mullvad / Cloudflare"]
+
+    UI --> VAULT
+    UI --> WG
+    UI --> OPT
+    UI --> EH
+    WG -- "Unexpected Drop -> Kill-Switch" --> EH
+    EH -- "Nur erlaubte externe Queries" --> DOH
+```
 
 ---
 
-## 3-Schritte-Anleitung: APK aufs Android-Smartphone installieren
+## Funktionen im Detail
 
-### Weg A: Vollautomatisch über GitHub Actions (ohne lokales Android Studio!)
-1. **Repository auf GitHub hochladen:** Pushe dieses Projekt in dein eigenes GitHub-Repository.
-2. **APK herunterladen:** Öffne auf GitHub den Tab **Actions → Build NetMax Pro Android APK → neuester Lauf** (oder klicke rechts auf *Run workflow*) und lade unten das Artifact **`NetMaxPro-Android-debug-apk`** herunter (entpacke die ZIP → `NetMaxPro-Android-debug.apk`).
-3. **Auf Android installieren:** Kopiere `NetMaxPro-Android-debug.apk` auf dein Smartphone (z. B. per USB oder lokalem WLAN), tippe die Datei an und erlaube einmalig *„Aus dieser Quelle installieren“*.
+### 1. Echte WireGuard®-VPN-Engine & AES-256-Tresor (`Dashboard`)
+- **Offizielles WireGuard GoBackend (`com.wireguard.android:tunnel`):** Echter nativer Android-`VpnService` mit Live-Handshake-Anzeige, Ping, MTU und RX/TX-Durchsatz.
+- **Berechtigungsfreier Import & Export:** `.conf`-Import/Export via Storage Access Framework (ohne Speicherberechtigung), 100 % lokaler Offline-QR-Scanner (CameraX + ZXing Core), QR-Bild-Import via Android Photo Picker sowie direktes Einfügen aus der Zwischenablage.
+- **Auto-Reconnect (Wi-Fi ↔ 5G/LTE):** Stabilisiert aktive Tunnel automatisch bei Netzwechseln via `ConnectivityManager.NetworkCallback`.
+- **Zero-Phone-Home & `[REDACTED]`-Maskierung:** `0` automatische Internet-Aufrufe beim App-Start oder im Leerlauf. Externe IP-Prüfung (`api.ipify.org`) nur auf ausdrückliches Tippen auf *„Telemetrie prüfen“*. `PrivateKey`, `PresharedKey` und `PublicKey` bleiben überall als `[REDACTED]` maskiert.
 
-### Weg B: Lokal unter Windows (1-Klick-Skript)
+### 2. Wissenschaftlicher VPN-Optimizer (`Optimizer`)
+- **Path-MTU-Messung (PMTUD):** Misst per ICMP DF-Flag (`ping -M do` mit lokalem Interface-MTU-Fallback) und berechnet transparente MTU-Werte für **60 B (IPv4)** oder **80 B (Dual-Stack / IPv6-Reserve)**.
+- **Konfigurations-Audit (Score 0–100):** Prüft `MTU`, `PersistentKeepalive` (`25 s` gegen Mobilfunk-CGNAT), `PresharedKey`, DNS- & `AllowedIPs`-Einstellungen und zeigt alle Änderungen als `[REDACTED]` Vorher/Nachher-Diff.
+- **1-Klick-Backup & Rollback:** Vor jeder Optimierung wird automatisch ein verschlüsseltes Backup gesichert, das sich mit einem Tippen wiederherstellen lässt.
+
+### 3. Event Horizon AI DNS-Blackhole (`Blackhole`)
+- **Lokaler RFC-1035 DNS-Proxy (Zero-MITM, kein Root):** Antwortet auf gesperrte Domains sofort mit `0.0.0.0` (A) / `::` (AAAA) inkl. **RFC 8914 Extended DNS Error** (`15 Blocked` / `17 Filtered`). Keine lokalen Root-Zertifikate, keine HTTPS-Entschlüsselung.
+- **Sub-Millisekunden Reversed-Domain-Trie & Zero-Breakage-Whitelist:** Schützt Online-Banking, OCSP/CRL-Zertifikate, NTP-Zeitserver, Core-Logins sowie lokale Netze (`fritz.box`, `*.local`, RFC 1918) vor Fehlblockaden. Lokale Hostnamen werden niemals an externe DoH-Server weitergeleitet.
+- **100 % Offline On-Device KI (< 2 ms):** Erkennt kryptische DGA-Malware per Shannon-Entropie $H(X)$, Tracker-N-Gramme, periodisches Beaconing, Levenshtein Typo-Squatting & Punycode (`xn--`), verstecktes **CNAME-Cloaking** und lernt manuelle Whitelist-Rettungen lokal (adaptives Anti-Breakage).
+- **WireGuard-Drop Kill-Switch & RAM-Privatsphäre:** Sperrt bei unerwartetem Tunnel-Abbruch sofort alle DNS-Anfragen (`* → 0.0.0.0`) bis zur Wiederverbindung. Live-Feed liegt ausschließlich im flüchtigen RAM (max. 80 Einträge) mit 1-Klick-Löschung, deutscher KI-Erklärung, 5-Minuten-Pause und integriertem Recht-&-Datenschutz-Dialog.
+
+### 4. Android Anti-Doze Guard & Diagnose-Konsole (`System`)
+- Echte `ConnectivityManager`-Netzwerktelemetrie, `PowerManager`-Akku-Status, 1-Klick-Sprung in Android-Akku-Ausnahmen (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`) & Android-VPN-Menü (`ACTION_VPN_SETTINGS` für Always-On VPN) sowie anonymisierte Live-Konsole.
+
+---
+
+## Systemvoraussetzungen
+
+- **Betriebssystem:** Android 7.0+ (API 24 bis API 36, optimiert für Android 13–16 inkl. Edge-to-Edge & Tablets/Foldables ab `600 dp`)
+- **Root-Rechte:** **Nicht erforderlich**
+- **Speicherbedarf:** ~25 MB installiert
+- **Build-Umgebung (nur beim Selbst-Kompilieren):** Java 21 (Temurin JDK) + Android SDK (API 36)
+
+---
+
+## Installation & APK-Download (3 Schritte)
+
+### Weg A: Vollautomatisch über GitHub Actions (ohne Android Studio)
+1. Pushe dieses Repository auf GitHub.
+2. Öffne **Actions → Build NetMax Pro Android APK → neuester Lauf** und lade das Artifact **`NetMaxPro-Android-debug-apk`** herunter (enthält `NetMaxPro-Android-debug.apk`, `SHA256SUMS.txt`, `sbom.cdx.json` und `sbom.spdx.json`).
+3. Kopiere die APK auf dein Android-Smartphone, tippe sie an und erlaube einmalig *„Aus dieser Quelle installieren“*.
+
+### Weg B: Lokal bauen (`1_KLICK_BUILD_APK.bat`)
 1. Stelle sicher, dass **Java 21 (Temurin JDK)** und das **Android SDK** installiert sind.
-2. Doppelklicke auf **`1_KLICK_BUILD_APK.bat`** im Projekt-Stammverzeichnis (prüft Java & Android SDK, führt alle Tests aus und baut die APK).
-3. Nach dem erfolgreichen Durchlauf liegt die fertige **`NetMaxPro-Android-debug.apk`** direkt neben dem Skript.
+2. Doppelklicke auf **`1_KLICK_BUILD_APK.bat`** – alle Unit-/UI-Tests laufen durch und die fertige **`NetMaxPro-Android-debug.apk`** landet direkt im Projekt-Stammverzeichnis.
+
+### Weg C: Obtainium / F-Droid / IzzyOnDroid
+Fertige Metadaten und Konfigurationen liegen in `release/obtainium/netmaxpro-obtainium.json`, `release/fdroid/com.aistudio.netmaxpro.wgx7kp.yml` sowie `fastlane/metadata/android/`.
 
 ---
 
-## Bedienungsanleitung (Kurzfassung – auch in der App über `?`)
+## Schnellstart-Anleitung & FAQ
 
-### 1. WireGuard-`.conf` oder FRITZ!Box-QR-Code importieren
-- Im Tab **Dashboard** auf **`.conf`** (Android Storage Access Framework, ohne Speicherberechtigung), **`QR-Code`** (100 % Offline-Kamera oder QR-Screenshot per Photo Picker) oder **`Einfügen`** tippen.
-- Über **`Export .conf`** oder **`Teilen`** kannst du optimierte Konfigurationen jederzeit auch in der offiziellen WireGuard-App nutzen.
+> Das vollständige Offline-Benutzerhandbuch mit allen Screens, Workflows und Fehlerlösungen findest du in **[`docs/MANUAL_DE.md`](docs/MANUAL_DE.md)** (Deutsch) und **[`docs/MANUAL_EN.md`](docs/MANUAL_EN.md)** (English) sowie direkt in der App über **`?`**.
 
-### 2. Wissenschaftlichen VPN-Optimizer anwenden (PMTUD & MTU)
-- Im Tab **VPN-Optimizer** das Zielprofil (*Auto-PMTUD*, *Mobilfunk 5G/LTE*, *Heim-WLAN/PPPoE* oder *Ethernet/Standard*) sowie den Overhead (*IPv4 60 B* oder *Dual-Stack / IPv6-Reserve 80 B*) wählen.
-- Auf **„Wissenschaftliche Analyse starten“** tippen → prüft Path-MTU (`ping -M do` mit Interface-MTU-Fallback), `PersistentKeepalive` (`25 s` gegen Mobilfunk-CGNAT), `PresharedKey`, DNS- & IPv6-Konflikte sowie `AllowedIPs` und zeigt Score (`0–100`) samt `[REDACTED]`-Diff.
-- Mit **„Wissenschaftliche Optimierung anwenden“** übernehmen (ein verschlüsseltes Backup wird automatisch angelegt und lässt sich mit 1 Tippen wiederherstellen).
-
-### 3. Android Anti-Doze & Always-On VPN aktivieren
-- Im Tab **System & Konsole**:
-  - **Akku-Optimierung freigeben:** Öffnet die Android-Akku-Ausnahme (`PowerManager`), damit der VPN-Tunnel im Standby nicht durch Doze-Mode pausiert wird.
-  - **Android VPN-Menü:** Öffnet direkt `Settings.ACTION_VPN_SETTINGS` für *Durchgehend aktives VPN (Always-On)* und *Verbindungen ohne VPN blockieren (Kill-Switch)*.
-
-### 4. Handshake-FAQ (FRITZ!Box & Heim-WLAN)
-Wenn du zu Hause direkt im WLAN deiner eigenen **FRITZ!Box** bist und gleichzeitig den WireGuard-Tunnel zu genau dieser FRITZ!Box startest, blockieren viele Router das interne Zurückleiten (**NAT-Loopback**). *„Kein Handshake“* ist im eigenen Heim-WLAN daher völlig normal.
-
-**Echter Tunnel-Test in 5 Sekunden:**
-1. **WLAN am Smartphone kurz AUS** schalten (auf **5G / LTE** wechseln).
-2. In NetMax Pro auf **Tunnel starten** (oder **Neustart**) tippen.
-3. Kurz eine Webseite öffnen – die Handshake-Anzeige springt auf **`vor 1 s`**.
-
-### 5. Event Horizon AI DNS-Blackhole (Tab „Blackhole“)
-- **Lokaler RFC-1035 DNS-Proxy (Zero-MITM, kein Root):** Antwortet auf gesperrte Tracker/Malware verzögerungsfrei mit `0.0.0.0` (A) / `::` (AAAA) inkl. **RFC 8914 Extended DNS Error** (`15 Blocked` / `17 Filtered`). Erlaubte Anfragen werden auf Wunsch verschlüsselt via **RFC 8484 DoH** (Quad9 / Mullvad / Cloudflare) weitergeleitet und auf verstecktes **CNAME-Cloaking** geprüft.
-- **Sub-Millisekunden Reversed-Domain-Trie & Zero-Breakage-Whitelist:** Schützt Online-Banking, OCSP/CRL-Zertifikatsprüfungen, NTP-Zeitserver, Core-Logins sowie lokale Netze (`fritz.box`, `*.local`, RFC 1918) automatisch vor Fehlblockaden.
-- **100 % Offline On-Device KI (< 2 ms, Zero-Phone-Home):** Analysiert Domains direkt auf dem Gerät via Shannon-Entropie $H(X)$ (DGA-Malware), lexikalischem N-Gramm-Modell, periodischem Beaconing-Detektor, Levenshtein Typo-Squatting & Punycode (`xn--`) sowie adaptivem Anti-Breakage-Lernen.
-- **WireGuard-Drop Kill-Switch:** Bei unerwartetem Abbruch des WireGuard-Tunnels sperrt Event Horizon automatisch alle DNS-Anfragen (`* → 0.0.0.0`) und entsperrt nach sauberer Wiederverbindung.
-- **1-Tap Moduswahl & 5-Minuten-Pause:** Wechsel zwischen *Wissenschaftlich (Zero-Breakage)*, *KI-Strikt* und *Notfall-Kill-Switch* sowie deutsche KI-Erklärung + 1-Klick-Whitelist/Blacklist direkt im Live-Feed.
+1. **Profil importieren:** Im Tab **Dashboard** per `.conf`, Offline-`QR-Code` (FRITZ!Box) oder `Einfügen` importieren.
+2. **Tunnel optimieren:** Im Tab **Optimizer** Netzprofil + Overhead (`80 B` empfohlen) wählen → *„Wissenschaftliche Analyse starten“* → *„Anwenden“*.
+3. **DNS-Schutz nutzen:** Im Tab **Blackhole** Modus (*Wissenschaftlich*, *KI-Strikt*, *Kill-Switch*) & DoH-Upstream wählen oder Domains direkt im Offline-Tester prüfen.
+4. **Handshake-FAQ (FRITZ!Box Heim-WLAN):** Im eigenen FRITZ!Box-WLAN blockieren viele Router das interne Zurückleiten (**NAT-Loopback**), weshalb *„Kein Handshake“* dort normal ist. Zum echten Test WLAN am Smartphone kurz **AUS** (5G/LTE), Tunnel starten und kurz eine Webseite laden → Anzeige springt auf **`vor 1 s`**.
+5. **Verbindung im Standby stabil halten:** Im Tab **System** → *„Akku-Optimierung freigeben“* → *Nicht einschränken* sowie im Optimizer `PersistentKeepalive = 25 s` aktivieren.
 
 ---
 
-## Projektstruktur & Tests
-- `app/src/main/java/com/example/core/`: `KeyRedactor`, `WireGuardConfigParser`, `MtuOptimizerEngine`, `SecureProfileStorage`, `DiagnosticLogger`, `ZeroPhoneHomeGuard`, `NetworkTelemetryCollector`
-- `app/src/main/java/com/example/dnsblackhole/`: `DnsWireCodec` (RFC 1035 + RFC 8914 EDE), `ReversedDomainTrie` & `BuiltInBlackholeRules`, `AiDomainAnalyzer` (100 % Offline-KI), `EventHorizonEngine` (UDP-Proxy, DoH, CNAME-Cloaking, WireGuard-Kill-Switch)
-- `app/src/main/java/com/example/vpn/`: `WireGuardController` (`GoBackend`), `NetMaxTunnelService` (Foreground-Status-Notification), `QrCodeDecoder` (100 % offline ZXing)
-- `app/src/main/java/com/example/ui/`: Material 3 Navy/Slate Theme, `NetMaxViewModel`, `DashboardScreen`, `OptimizerScreen`, `EventHorizonScreen`, `SystemConsoleScreen`, `HelpFaqBottomSheet`, `QrScannerDialog`
-- `.github/workflows/build-android-apk.yml`: Automatischer Test-, SBOM-, SHA256-, Attestation- & APK-Builder auf GitHub Actions
-- `legal/`: Komplettes DE/EN Rechts- & Compliance-Paket (`PRIVACY.md`, `EULA_AND_DISCLAIMER_DE_EN.md`, `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `IMPRINT_TEMPLATE_DE.md`)
-- `release/` & `fastlane/metadata/android/`: Upload-Pakete für F-Droid/IzzyOnDroid, Obtainium, Google Play (Data Safety & Store Kit), Portale (`pad_android_metadata.xml`), `UPLOAD_SAFETY_CHECKLIST.md` & `verify_android_release.py`
-- `1_KLICK_BUILD_APK.bat`: Lokales Build-Skript (reines ASCII + CRLF)
-- Alle Unit- & Robolectric-UI-Tests ausführen: `./gradlew :app:testDebugUnitTest`
-- Release- & Compliance-Check ausführen: `python3 release/verify_android_release.py`
+## Datenschutz, Hash-Prüfung & Projekt-Dokumente
+
+### SHA-256 Integritätsprüfung
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+```powershell
+Get-FileHash .\NetMaxPro-Android-debug.apk -Algorithm SHA256
+```
+
+### Alle Tests, Privacy-Sanitizer & Release-Checks lokal ausführen
+```bash
+./gradlew :app:testDebugUnitTest
+python3 tools/github-clean/clean_for_github.py
+python3 release/verify_android_release.py
+```
+
+### Dokumentation, Recht, Privacy-Sanitizer & Release-Dateien
+- Benutzerhandbücher: [`docs/MANUAL_DE.md`](docs/MANUAL_DE.md) · [`docs/MANUAL_EN.md`](docs/MANUAL_EN.md)
+- Datenschutz & Recht: [`legal/PRIVACY.md`](legal/PRIVACY.md) · [`legal/EULA_AND_DISCLAIMER_DE_EN.md`](legal/EULA_AND_DISCLAIMER_DE_EN.md) · [`legal/SECURITY.md`](legal/SECURITY.md) · [`legal/THIRD_PARTY_NOTICES.md`](legal/THIRD_PARTY_NOTICES.md) · [`legal/IMPRINT_TEMPLATE_DE.md`](legal/IMPRINT_TEMPLATE_DE.md)
+- GitHub-Daten-Säuberung & Secret-Scan: [`tools/github-clean/clean_for_github.py`](tools/github-clean/clean_for_github.py) · [`tools/github-clean/CLEAN_FOR_GITHUB.bat`](tools/github-clean/CLEAN_FOR_GITHUB.bat) · [`.gitleaks.toml`](.gitleaks.toml)
+- Multi-Plattform-Release-Paket: [`release/PLATFORM_DESCRIPTIONS_DE_EN.md`](release/PLATFORM_DESCRIPTIONS_DE_EN.md) · [`release/GITHUB_REPO_META.md`](release/GITHUB_REPO_META.md) · [`release/UPLOAD_SAFETY_CHECKLIST.md`](release/UPLOAD_SAFETY_CHECKLIST.md) · [`release/verify_android_release.py`](release/verify_android_release.py)
+- Projekt-Historie & Mitwirkung: [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`LICENSE`](LICENSE)
 
 ---
 
-## Lizenz, Marken- & Open-Source-Hinweise
-- **Lizenz & Copyright:** `MIT © 2026 Tiktakticus` (vollständiger Lizenztext siehe [`LICENSE`](LICENSE)).
-- **Markenhinweis:** Kein offizielles WireGuard®-Produkt · WireGuard ist eine eingetragene Marke von Jason A. Donenfeld.
+## Lizenz & Markenhinweis
+- **Lizenz & Copyright:** `MIT © 2026 Tiktakticus` (vollständiger Text in [`LICENSE`](LICENSE)).
+- **Markenhinweis:** Kein offizielles WireGuard®-Produkt · WireGuard ist eine eingetragene Marke von Jason A. Donenfeld. Android™ und Google Play sind Marken der Google LLC. FRITZ!Box® ist eine eingetragene Marke der AVM GmbH.
 - **Haftungsausschluss:** Nutzung auf eigene Gefahr (keine Gewährleistung gemäß MIT-Lizenz).
-- **Verwendete Open-Source-Bibliotheken (Apache-2.0):**
-  - `com.wireguard.android:tunnel` (WireGuard GoBackend)
-  - Android Jetpack Compose & Material 3
-  - AndroidX CameraX
-  - ZXing Core (100 % Offline-QR-Decodierung)
-- **Entwickler-Avatar (optional):** Lege dein Avatar-Bild (empfohlen `96×96 px`, `.webp` oder `.png`) als `app/src/main/res/drawable/tiktakticus_avatar.webp` ab – die App lädt es automatisch im Copyright-Footer (`22 dp`) und im Info-&-Lizenz-Bereich (`60 dp`).
+- **Entwickler-Avatar (optional):** Lege ein Bild (`96×96 px`, `.webp`/`.png`) als `app/src/main/res/drawable/tiktakticus_avatar.webp` ab – die App zeigt es automatisch im Footer und Info-Dialog an.

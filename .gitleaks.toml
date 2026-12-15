@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Tiktakticus
+# Gitleaks & GitHub Push Protection configuration for NetMax Pro Android
+
+title = "NetMax Pro Android Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "wireguard-raw-private-key"
+description = "Detect raw unredacted WireGuard PrivateKey or PresharedKey values"
+regex = '''(?i)(PrivateKey|PresharedKey)\s*=\s*[A-Za-z0-9+/]{42,44}={0,2}'''
+tags = ["key", "wireguard", "secret"]
+
+[allowlist]
+description = "Allow synthetic RFC-style unit test vectors and [REDACTED] placeholders"
+paths = [
+  '''app/src/test/java/com/example/NetMaxCoreUnitTest\.kt$''',
+  '''app/src/test/java/com/example/ExampleRobolectricTest\.kt$''',
+]
+regexes = [
+  '''\[REDACTED\]''',
+]

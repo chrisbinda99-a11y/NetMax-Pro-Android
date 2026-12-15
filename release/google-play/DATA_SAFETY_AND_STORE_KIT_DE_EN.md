@@ -39,8 +39,27 @@
 
 ## 4. Store Descriptions (DE / EN)
 
-### Deutsch (Kurzbeschreibung, <= 80 Zeichen)
-`WireGuard VPN-Optimizer & Offline AI DNS-Blackhole – Zero-Phone-Home.`
+### Deutsch (DE)
+- **Titel (<= 30 Zeichen):** `NetMax Pro`
+- **Kurzbeschreibung (<= 80 Zeichen):** `WireGuard VPN-Optimizer & 100 % Offline AI DNS-Blackhole für Android (MIT).`
+- **Suchbegriffe:** `WireGuard, VPN, MTU Optimizer, DNS Blackhole, DoH, Privacy, FRITZ!Box, Open Source`
+- **Langbeschreibung:**
+  NetMax Pro Android // WireGuard Edition (v2.2.0) vereint eine echte WireGuard®-VPN-Engine (`com.wireguard.android:tunnel`), einen wissenschaftlichen Path-MTU- & Config-Optimizer sowie das 100 % offline laufende **Event Horizon AI DNS-Blackhole** in einer datensparsamen Open-Source-App ohne Werbung und ohne Telemetrie.
+  - **Zero-Phone-Home:** 0 automatische Internet-Aufrufe beim App-Start oder im Leerlauf; manuelle IP-Prüfung nur auf dein Tippen.
+  - **AES-256-GCM Tresor:** Lokale Verschlüsselung im Android Keystore (`allowBackup="false"`) und strikte `[REDACTED]`-Schlüsselmaskierung.
+  - **Wissenschaftlicher VPN-Optimizer:** Path-MTU-Messung, 60 B IPv4 / 80 B Dual-Stack-Formel, Keepalive (`25 s`), PSK-/DNS-Audit und automatisches 1-Klick-Backup.
+  - **Event Horizon AI DNS-Blackhole:** Lokaler RFC-1035/RFC-8914 DNS-Proxy (Zero-MITM, kein Root), DoH-Upstream (Quad9/Mullvad/Cloudflare), CNAME-Cloaking-Erkennung, 100 % Offline-KI (< 2 ms), Zero-Breakage-Whitelist (`fritz.box`, Banking, OCSP, NTP) & WireGuard-Drop-Kill-Switch.
+  - **Markenhinweis:** Kein offizielles WireGuard®-Produkt (WireGuard ist eine eingetragene Marke von Jason A. Donenfeld).
 
-### English (Short Description, <= 80 chars)
-`WireGuard VPN Optimizer & Offline AI DNS-Blackhole – Zero-Phone-Home.`
+### English (EN)
+- **Title (<= 30 chars):** `NetMax Pro`
+- **Short Description (<= 80 chars):** `WireGuard VPN Optimizer & 100% Offline AI DNS-Blackhole for Android (MIT).`
+- **Keywords:** `WireGuard, VPN, MTU Optimizer, DNS Blackhole, DoH, Privacy, FRITZBox, Open Source`
+- **Full Description:**
+  NetMax Pro Android // WireGuard Edition (v2.2.0) combines an official WireGuard® VPN engine (`com.wireguard.android:tunnel`), a scientific Path-MTU & config optimizer, and the 100% offline **Event Horizon AI DNS-Blackhole** in one lightweight open-source app with zero ads and zero telemetry.
+  - **Zero-Phone-Home:** 0 outbound internet requests on launch or while idle; manual IP check only on explicit tap.
+  - **AES-256-GCM Vault:** Local encryption via Android Keystore (`allowBackup="false"`) and permanent `[REDACTED]` key masking.
+  - **Scientific VPN Optimizer:** Path-MTU probing, 60 B IPv4 / 80 B Dual-Stack formulas, Keepalive (`25 s`), PSK/DNS audit, and encrypted 1-tap rollback backups.
+  - **Event Horizon AI DNS-Blackhole:** Local RFC 1035/8914 DNS proxy (Zero-MITM, no root), encrypted DoH upstream (Quad9/Mullvad/Cloudflare), CNAME-cloaking detection, 100% offline AI classifier (< 2 ms), Zero-Breakage Whitelist (`fritz.box`, banking, OCSP, NTP), and automatic WireGuard-Drop Kill-Switch.
+  - **Trademark Notice:** Not an official WireGuard® product (WireGuard is a registered trademark of Jason A. Donenfeld).
+

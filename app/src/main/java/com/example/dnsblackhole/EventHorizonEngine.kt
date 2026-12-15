@@ -465,7 +465,17 @@ object EventHorizonEngine {
             )
         }
 
-        // Forward allowed query over encrypted DoH (RFC 8484) and inspect CNAME chain for Cloaking
+        // Never leak local/LAN hostnames (fritz.box, *.local, RFC 1918) to external DoH upstreams
+        if (preDecision.decision == BlackholeDecision.LOCAL_SPLIT) {
+            return DnsWireCodec.buildBlackholeResponse(
+                requestPacket = requestPacket,
+                question = question,
+                useNxDomain = true,
+                edeCode = DnsWireCodec.EDE_FILTERED
+            )
+        }
+
+        // Forward allowed non-local query over encrypted DoH (RFC 8484) and inspect CNAME chain for Cloaking
         val upstreamResponse = forwardViaDoh(requestPacket, _state.value.upstream.endpointUrl)
             ?: return null
 
@@ -541,11 +551,11 @@ object EventHorizonEngine {
             cnameTarget = cnameTarget
         )
 
-        synchronized(this) {
+        val avgMs = synchronized(this) {
             latencySamplesTotalMicros += latencyMicros
             latencySampleCount++
+            (latencySamplesTotalMicros.toDouble() / latencySampleCount.coerceAtLeast(1L)) / 1000.0
         }
-        val avgMs = (latencySamplesTotalMicros.toDouble() / latencySampleCount.coerceAtLeast(1L)) / 1000.0
 
         _state.update { current ->
             val updatedFeed = (listOf(entry) + current.recentEvents).take(MAX_FEED_ITEMS)

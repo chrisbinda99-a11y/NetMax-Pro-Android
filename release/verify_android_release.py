@@ -15,6 +15,7 @@ import hashlib
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -22,11 +23,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REQUIRED_FILES = [
     "LICENSE",
     "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    ".gitleaks.toml",
+    "tools/github-clean/clean_for_github.py",
+    "tools/github-clean/CLEAN_FOR_GITHUB.bat",
+    "docs/MANUAL_DE.md",
+    "docs/MANUAL_EN.md",
+    ".github/ISSUE_TEMPLATE/bug_report.md",
+    ".github/ISSUE_TEMPLATE/feature_request.md",
     "legal/EULA_AND_DISCLAIMER_DE_EN.md",
     "legal/PRIVACY.md",
     "legal/THIRD_PARTY_NOTICES.md",
     "legal/SECURITY.md",
     "legal/IMPRINT_TEMPLATE_DE.md",
+    "release/PLATFORM_DESCRIPTIONS_DE_EN.md",
+    "release/GITHUB_REPO_META.md",
     "release/UPLOAD_SAFETY_CHECKLIST.md",
     "release/fdroid/com.aistudio.netmaxpro.wgx7kp.yml",
     "release/obtainium/netmaxpro-obtainium.json",
@@ -35,6 +47,23 @@ REQUIRED_FILES = [
     "release/portals/pad_android_metadata.xml",
     "fastlane/metadata/android/de-DE/title.txt",
     "fastlane/metadata/android/en-US/title.txt",
+]
+
+PLACEHOLDER_CHECK_FILES = [
+    "README.md",
+    "docs/MANUAL_DE.md",
+    "docs/MANUAL_EN.md",
+    "release/PLATFORM_DESCRIPTIONS_DE_EN.md",
+    "release/GITHUB_REPO_META.md",
+    "release/portals/pad_android_metadata.xml",
+    "release/portals/SUBMISSION_KIT_DE_EN.md",
+]
+
+FORBIDDEN_PLACEHOLDERS = [
+    "TODO",
+    "[Beschreibung",
+    "[Feature",
+    "Lorem ipsum",
 ]
 
 FORBIDDEN_MANIFEST_PERMS = [
@@ -73,13 +102,25 @@ def check_manifest_policy(errors: list[str]) -> None:
 
 
 def check_batch_script(errors: list[str]) -> None:
-    bat = ROOT / "1_KLICK_BUILD_APK.bat"
-    raw = bat.read_bytes()
-    non_ascii = sum(1 for b in raw if b > 127)
-    if non_ascii > 0:
-        errors.append(f"1_KLICK_BUILD_APK.bat contains {non_ascii} non-ASCII byte(s)")
-    if b"\r\n" not in raw:
-        errors.append("1_KLICK_BUILD_APK.bat must use CRLF line endings")
+    for rel in ("1_KLICK_BUILD_APK.bat", "tools/github-clean/CLEAN_FOR_GITHUB.bat"):
+        bat = ROOT / rel
+        if not bat.is_file():
+            continue
+        raw = bat.read_bytes()
+        non_ascii = sum(1 for b in raw if b > 127)
+        if non_ascii > 0:
+            errors.append(f"{rel} contains {non_ascii} non-ASCII byte(s)")
+        if b"\r\n" not in raw:
+            errors.append(f"{rel} must use CRLF line endings")
+
+
+def check_github_sanitizer(errors: list[str]) -> None:
+    sanitizer = ROOT / "tools/github-clean/clean_for_github.py"
+    if not sanitizer.is_file():
+        return
+    proc = subprocess.run([sys.executable, str(sanitizer)], cwd=ROOT, capture_output=True, text=True)
+    if proc.returncode != 0:
+        errors.append(f"GitHub Privacy & Secret Sanitizer failed:\n{proc.stdout.strip()}")
 
 
 def extract_app_version() -> tuple[str, str]:
@@ -187,6 +228,17 @@ def emit_sbom_and_checksums(out_dir: pathlib.Path) -> None:
         (out_dir / "SHA256SUMS.txt").write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
 
 
+def check_no_placeholders(errors: list[str]) -> None:
+    for rel in PLACEHOLDER_CHECK_FILES:
+        path = ROOT / rel
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for token in FORBIDDEN_PLACEHOLDERS:
+            if token in text:
+                errors.append(f"Forbidden placeholder '{token}' found in {rel}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify NetMax Pro Android release readiness.")
     parser.add_argument("--emit-sbom", type=pathlib.Path, default=None, help="Output directory for SBOM & SHA256SUMS")
@@ -197,6 +249,8 @@ def main() -> int:
     check_spdx_headers(errors)
     check_manifest_policy(errors)
     check_batch_script(errors)
+    check_no_placeholders(errors)
+    check_github_sanitizer(errors)
 
     if errors:
         print("RELEASE VERIFICATION FAILED:")

@@ -5,9 +5,11 @@ package com.example
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.example.core.SecureProfileStorage
 import com.example.core.WireGuardProfile
@@ -87,10 +89,19 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("optimizer_screen").assertIsDisplayed()
 
-        // Switch to Event Horizon Blackhole tab
+        // Switch to Event Horizon Blackhole tab & verify interactive UI
         composeTestRule.onNodeWithTag("nav_tab_blackhole").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("event_horizon_screen").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("event_horizon_screen")
+            .performScrollToNode(hasTestTag("blackhole_preset_tracker"))
+        composeTestRule.onNodeWithTag("blackhole_preset_tracker").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("event_horizon_screen")
+            .performScrollToNode(hasTestTag("blackhole_clear_feed_button"))
+        composeTestRule.onNodeWithTag("blackhole_clear_feed_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("blackhole_clear_feed_button").performClick()
+        composeTestRule.waitForIdle()
         assertEquals(0, ZeroPhoneHomeGuard.automaticCallsCount.value)
 
         // Switch to System & Console tab

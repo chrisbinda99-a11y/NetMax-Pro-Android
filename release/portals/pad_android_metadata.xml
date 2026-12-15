@@ -14,7 +14,7 @@
     <Program_Version>2.2.0</Program_Version>
     <Program_Type>Freeware</Program_Type>
     <Program_Cost_Dollars>0.00</Program_Cost_Dollars>
-    <Program_OS_Support>Android 8.0+ (API 26+)</Program_OS_Support>
+    <Program_OS_Support>Android 7.0+ (API 24-36)</Program_OS_Support>
     <Program_Language>German, English</Program_Language>
     <Program_Category_Class>Network &amp; Internet::Security &amp; Privacy</Program_Category_Class>
     <License_Type>MIT License (Open Source)</License_Type>
@@ -24,16 +24,20 @@
   </Program_Info>
   <Program_Descriptions>
     <German>
-      <Keywords>WireGuard, VPN, Android, MTU Optimizer, DNS Blackhole, Privacy, Open Source, Zero-Phone-Home</Keywords>
+      <Keywords>WireGuard, VPN, Android, MTU Optimizer, DNS Blackhole, DoH, Privacy, Open Source, Zero-Phone-Home, FRITZBox</Keywords>
       <Char_Desc_45>WireGuard VPN-Optimizer &amp; AI DNS-Blackhole</Char_Desc_45>
       <Char_Desc_80>WireGuard VPN-Optimizer &amp; 100 % Offline AI DNS-Blackhole für Android (MIT).</Char_Desc_80>
       <Char_Desc_250>NetMax Pro Android vereint eine echte WireGuard-VPN-Engine, wissenschaftlichen Path-MTU-Optimizer und das 100 % lokale Event Horizon AI DNS-Blackhole mit strikter Zero-Phone-Home-Garantie, Zero-MITM und MIT-Lizenz.</Char_Desc_250>
+      <Char_Desc_450>NetMax Pro Android vereint eine echte WireGuard-VPN-Engine (com.wireguard.android:tunnel), einen wissenschaftlichen Path-MTU- &amp; Config-Optimizer sowie das 100 % offline laufende Event Horizon AI DNS-Blackhole in einer datensparsamen Open-Source-App. Profile liegen AES-256-GCM-verschlüsselt im Android Keystore, Schlüssel bleiben stets [REDACTED], und beim Start oder im Leerlauf erfolgen exakt 0 ausgehende Internet-Aufrufe (Zero-Phone-Home).</Char_Desc_450>
+      <Char_Desc_2000>NetMax Pro Android // WireGuard Edition (v2.2.0) ist eine native Open-Source-App (Kotlin, Jetpack Compose, Material 3) für datenschutzbewusste Android-Nutzer, die eigene WireGuard-Tunnel (z. B. zur heimischen FRITZ!Box oder einem eigenen VPN-Server) stabil betreiben, wissenschaftlich optimieren und zusätzlich vor Tracking sowie Malware-Domains schützen möchten – komplett ohne Werbung, ohne Telemetrie und ohne Cloud-Abhängigkeit. Beim App-Start und im Leerlauf erfolgen exakt 0 automatische Internet-Aufrufe. Alle Profile und Backups werden lokal per AES-256-GCM im Android Keystore verschlüsselt (allowBackup=false), während PrivateKey, PresharedKey und PublicKey durchgehend als [REDACTED] maskiert bleiben. Der Wissenschaftliche VPN-Optimizer misst die Path-MTU per ICMP-DF-Flag (mit Interface-Fallback), wendet 60-B-(IPv4)- bzw. 80-B-(Dual-Stack/IPv6)-Formeln an, prüft Keepalive (25 s), PSK sowie DNS und legt vor jeder Änderung ein verschlüsseltes 1-Klick-Rollback-Backup an. Das Modul Event Horizon AI DNS-Blackhole bietet einen lokalen RFC-1035-DNS-Proxy (Zero-MITM, kein Root) mit sofortiger 0.0.0.0/::-Antwort plus RFC 8914 Extended DNS Error, verschlüsseltem DoH-Upstream (Quad9, Mullvad, Cloudflare), CNAME-Cloaking-Erkennung, 100 % Offline-KI (Shannon-Entropie, N-Gramme, Beaconing, Typo-Squatting/Punycode), Zero-Breakage-Whitelist (Banking, OCSP, NTP, fritz.box) und automatischem WireGuard-Drop-Kill-Switch.</Char_Desc_2000>
     </German>
     <English>
-      <Keywords>WireGuard, VPN, Android, MTU Optimizer, DNS Blackhole, Privacy, Open Source, Zero-Phone-Home</Keywords>
+      <Keywords>WireGuard, VPN, Android, MTU Optimizer, DNS Blackhole, DoH, Privacy, Open Source, Zero-Phone-Home, FRITZBox</Keywords>
       <Char_Desc_45>WireGuard VPN Optimizer &amp; AI DNS-Blackhole</Char_Desc_45>
       <Char_Desc_80>WireGuard VPN Optimizer &amp; 100% Offline AI DNS-Blackhole for Android (MIT).</Char_Desc_80>
       <Char_Desc_250>NetMax Pro Android combines an official WireGuard VPN engine, scientific Path-MTU optimizer, and 100% offline Event Horizon AI DNS-Blackhole with strict Zero-Phone-Home privacy, Zero-MITM, and MIT open-source licensing.</Char_Desc_250>
+      <Char_Desc_450>NetMax Pro Android combines an official WireGuard VPN engine (com.wireguard.android:tunnel), a scientific Path-MTU &amp; config optimizer, and the 100% offline Event Horizon AI DNS-Blackhole inside one lightweight open-source app. Profiles stay AES-256-GCM encrypted in Android Keystore, cryptographic keys remain [REDACTED] everywhere, and the app makes 0 outbound network requests on launch or while idle (Zero-Phone-Home).</Char_Desc_450>
+      <Char_Desc_2000>NetMax Pro Android // WireGuard Edition (v2.2.0) is a native open-source Android application (Kotlin, Jetpack Compose, Material 3) built for privacy-focused users who run their own WireGuard tunnels (such as a home FRITZ!Box or self-hosted VPN server) and want reliable mobile handovers, scientific MTU optimization, and local DNS-level tracker defense—with zero ads, zero telemetry, and zero cloud dependencies. On launch and while idle, the app performs 0 automatic internet connections. Profiles and optimization backups are encrypted locally with AES-256-GCM via Android Keystore (allowBackup=false), while PrivateKey, PresharedKey, and PublicKey are permanently masked as [REDACTED] across UI, diffs, console logs, and clipboard exports. The Scientific VPN Optimizer probes Path-MTU via ICMP DF-flag (with interface fallback), applies transparent 60 B (IPv4) or 80 B (Dual-Stack/IPv6) overhead formulas, audits PersistentKeepalive (25 s), PresharedKey, and DNS rules, and saves an automatic encrypted 1-tap rollback backup before applying changes. Event Horizon AI DNS-Blackhole provides a local RFC 1035 UDP DNS proxy (Zero-MITM, no root) replying instantly with 0.0.0.0/:: and RFC 8914 Extended DNS Error codes, encrypted RFC 8484 DoH upstream forwarding (Quad9, Mullvad, Cloudflare) with CNAME-cloaking detection, 100% offline AI domain classification (Shannon entropy, N-grams, beaconing, typo-squatting/Punycode), Zero-Breakage Whitelist (banking, OCSP, NTP, fritz.box), and automatic WireGuard-Drop Kill-Switch.</Char_Desc_2000>
     </English>
   </Program_Descriptions>
   <Web_Info>
