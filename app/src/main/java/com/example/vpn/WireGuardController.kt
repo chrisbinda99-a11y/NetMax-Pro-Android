@@ -3,6 +3,7 @@
 
 package com.example.vpn
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -13,6 +14,7 @@ import com.example.core.DiagnosticLogger
 import com.example.core.WireGuardConfigParser
 import com.example.core.WireGuardProfile
 import com.example.core.ParseResult
+import com.example.dnsblackhole.EventHorizonEngine
 import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.config.Config
@@ -62,6 +64,7 @@ data class VpnRuntimeState(
  * Production WireGuard VPN controller backed by official `com.wireguard.android:tunnel` (GoBackend).
  * Enforces Zero-Phone-Home: performs zero background network calls when disconnected.
  */
+@SuppressLint("StaticFieldLeak")
 object WireGuardController {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -86,6 +89,9 @@ object WireGuardController {
     private var lastObservedNetworkHandle: Long? = null
     private var appContext: Context? = null
 
+    @Volatile
+    private var isIntentionalDisconnect: Boolean = false
+
     private val safeHostRegex = Regex("""^[a-zA-Z0-9.\-:]{1,253}$""")
 
     private class NetMaxTunnel(private val tunnelName: String) : Tunnel {
@@ -94,12 +100,16 @@ object WireGuardController {
         override fun onStateChange(newState: Tunnel.State) {
             DiagnosticLogger.info("WireGuard GoBackend Statuswechsel: $newState")
             if (newState == Tunnel.State.DOWN && _state.value.connectionState == VpnConnectionState.CONNECTED) {
+                val unexpectedDrop = !isIntentionalDisconnect
                 _state.update {
                     it.copy(
                         connectionState = VpnConnectionState.DISCONNECTED,
                         pingMs = null,
                         handshakeSecondsAgo = null
                     )
+                }
+                if (unexpectedDrop) {
+                    EventHorizonEngine.notifyWireGuardTunnelDropped()
                 }
             }
         }
@@ -186,7 +196,9 @@ object WireGuardController {
                     )
                 }
 
+                isIntentionalDisconnect = false
                 DiagnosticLogger.ok("WireGuard GoBackend aktiv – Tunnel '${profile.name}' gestartet.")
+                EventHorizonEngine.notifyWireGuardTunnelRestored()
                 NetMaxTunnelService.startOrUpdate(ctx)
                 registerNetworkCallback(ctx)
                 startTelemetryPolling()
@@ -212,6 +224,7 @@ object WireGuardController {
         statsJob = null
         unregisterNetworkCallback(ctx)
 
+        isIntentionalDisconnect = true
         withContext(Dispatchers.IO) {
             try {
                 val tunnel = activeTunnel
@@ -223,6 +236,7 @@ object WireGuardController {
                 DiagnosticLogger.warn("Hinweis beim Trennen: ${e.localizedMessage}")
             } finally {
                 activeTunnel = null
+                isIntentionalDisconnect = false
             }
         }
 

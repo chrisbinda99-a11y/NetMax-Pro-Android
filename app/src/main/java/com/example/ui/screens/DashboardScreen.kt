@@ -70,6 +70,7 @@ import com.example.ui.theme.LocalNetMaxColors
 import com.example.ui.theme.MonoFontFamily
 import com.example.vpn.VpnConnectionState
 import com.example.vpn.VpnRuntimeState
+import java.util.Locale
 
 @Composable
 fun DashboardScreen(
@@ -771,9 +772,9 @@ private fun formatBytes(bytes: Long): String {
     val mb = kb / 1024.0
     val gb = mb / 1024.0
     return when {
-        gb >= 1.0 -> String.format("%.2f GB", gb)
-        mb >= 1.0 -> String.format("%.2f MB", mb)
-        kb >= 1.0 -> String.format("%.1f KB", kb)
+        gb >= 1.0 -> String.format(Locale.US, "%.2f GB", gb)
+        mb >= 1.0 -> String.format(Locale.US, "%.2f MB", mb)
+        kb >= 1.0 -> String.format(Locale.US, "%.1f KB", kb)
         else -> "$bytes B"
     }
 }

@@ -34,9 +34,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.Radar
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
@@ -74,6 +76,7 @@ import com.example.ui.components.PasteConfigDialog
 import com.example.ui.components.PersistentTopStatusCard
 import com.example.ui.components.QrScannerDialog
 import com.example.ui.screens.DashboardScreen
+import com.example.ui.screens.EventHorizonScreen
 import com.example.ui.screens.OptimizerScreen
 import com.example.ui.screens.SystemConsoleScreen
 import com.example.ui.theme.LocalNetMaxColors
@@ -104,6 +107,7 @@ fun NetMaxProApp(
     val colors = LocalNetMaxColors.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val vpnState by viewModel.vpnState.collectAsStateWithLifecycle()
+    val eventHorizonState by viewModel.eventHorizonState.collectAsStateWithLifecycle()
     val logEntries by viewModel.logEntries.collectAsStateWithLifecycle()
     val autoBackgroundCalls by viewModel.autoBackgroundCalls.collectAsStateWithLifecycle()
 
@@ -215,6 +219,7 @@ fun NetMaxProApp(
     val navItems = listOf(
         Triple(MainTab.DASHBOARD, stringResource(R.string.nav_dashboard), Pair(Icons.Rounded.Dashboard, Icons.Outlined.Dashboard)),
         Triple(MainTab.OPTIMIZER, stringResource(R.string.nav_optimizer), Pair(Icons.Rounded.Tune, Icons.Outlined.Tune)),
+        Triple(MainTab.BLACKHOLE, stringResource(R.string.nav_blackhole), Pair(Icons.Rounded.Radar, Icons.Outlined.Radar)),
         Triple(MainTab.SYSTEM, stringResource(R.string.nav_system), Pair(Icons.Rounded.Terminal, Icons.Outlined.Terminal))
     )
 
@@ -368,6 +373,21 @@ fun NetMaxProApp(
                                 onApplyOptimization = viewModel::applyScientificOptimization,
                                 onRestoreBackup = viewModel::restoreProfileBackup,
                                 onOpenPasteDialog = { viewModel.togglePasteDialog(true) },
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            MainTab.BLACKHOLE -> EventHorizonScreen(
+                                ehState = eventHorizonState,
+                                onToggleProxy = viewModel::toggleEventHorizonProxy,
+                                onSelectMode = viewModel::setBlackholeMode,
+                                onSelectUpstream = viewModel::setBlackholeUpstream,
+                                onToggleWireGuardKillSwitch = viewModel::setWireGuardKillSwitchArmed,
+                                onPauseFiveMin = viewModel::pauseBlackholeFiveMinutes,
+                                onResume = viewModel::resumeBlackhole,
+                                onTestDomain = viewModel::testDomainInBlackhole,
+                                onWhitelistDomain = viewModel::whitelistBlackholeDomain,
+                                onBlacklistDomain = viewModel::blacklistBlackholeDomain,
+                                onClearFeed = viewModel::clearBlackholeFeed,
                                 modifier = Modifier.weight(1f)
                             )
 

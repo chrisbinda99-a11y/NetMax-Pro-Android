@@ -1,0 +1,8 @@
+NetMax Pro Android (v2.2.0) combines an official WireGuard VPN engine (com.wireguard.android:tunnel), a scientific Path-MTU optimizer, and the 100% offline Event Horizon AI DNS-Blackhole.
+
+Features:
+- Zero-Phone-Home: 0 outbound network requests on launch or while idle.
+- Local AES-256-GCM Android Keystore vault (allowBackup="false") with strict [REDACTED] key masking.
+- Scientific VPN Optimizer: Path-MTU discovery (ICMP DF-flag with interface fallback), Keepalive & DNS audit, encrypted rollback backups.
+- Event Horizon AI DNS-Blackhole: Local RFC-1035 DNS proxy with RFC 8914 EDE (0.0.0.0 / ::), encrypted DoH upstream (Quad9/Mullvad/Cloudflare), CNAME cloaking detection, Zero-Breakage Whitelist, 100% offline AI classifier (< 2 ms), and automatic WireGuard-Drop Kill-Switch.
+- MIT Open Source (Copyright 2026 Tiktakticus). Not an official WireGuard product.

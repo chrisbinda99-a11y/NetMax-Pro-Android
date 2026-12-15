@@ -50,42 +50,27 @@ class NetworkTelemetryCollector(private val context: Context) {
         val caps = activeNetwork?.let { cm.getNetworkCapabilities(it) }
         val linkProps = activeNetwork?.let { cm.getLinkProperties(it) }
 
-        val allNetworksVpnActive = runCatching {
-            cm.allNetworks.any { net ->
-                cm.getNetworkCapabilities(net)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
-            }
-        }.getOrDefault(caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true)
+        val isVpnActive = caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
 
-        // Pick underlying physical network if active network is the VPN itself
-        val physicalNetwork = if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true) {
-            runCatching {
-                cm.allNetworks.firstOrNull { net ->
-                    val c = cm.getNetworkCapabilities(net)
-                    c != null && !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
-                        c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                }
-            }.getOrNull() ?: activeNetwork
-        } else {
-            activeNetwork
-        }
-
-        val physCaps = physicalNetwork?.let { cm.getNetworkCapabilities(it) } ?: caps
-        val physProps = physicalNetwork?.let { cm.getLinkProperties(it) } ?: linkProps
-
-        val isWifi = physCaps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-        val isCellular = physCaps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
-        val isEthernet = physCaps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
+        val isWifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        val isCellular = caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+        val isEthernet = caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
 
         val transportLabel = when {
             isWifi -> "WLAN (Wi-Fi)"
             isCellular -> {
-                val downMbps = (physCaps?.linkDownstreamBandwidthKbps ?: 0) / 1000
+                val downMbps = caps.linkDownstreamBandwidthKbps / 1000
                 if (downMbps >= 100) "Mobilfunk (5G / LTE+)" else "Mobilfunk (4G/LTE)"
             }
             isEthernet -> "Ethernet"
-            physCaps != null -> "Verbunden"
+            isVpnActive -> "VPN-Tunnel aktiv"
+            caps != null -> "Verbunden"
             else -> "Offline"
         }
+
+        val physCaps = caps
+        val physProps = linkProps
+        val allNetworksVpnActive = isVpnActive
 
         val mtu = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             physProps?.mtu?.takeIf { it > 0 }
@@ -128,16 +113,16 @@ class NetworkTelemetryCollector(private val context: Context) {
 
     fun openBatteryOptimizationSettings(): Boolean {
         return try {
-            val intent = Intent(
-                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                Uri.parse("package:${context.packageName}")
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
             true
         } catch (_: Exception) {
             try {
-                val fallback = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val fallback = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:${context.packageName}")
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(fallback)
                 true
             } catch (_: Exception) {

@@ -28,6 +28,10 @@ import com.example.core.SecureProfileStorage
 import com.example.core.WireGuardConfigParser
 import com.example.core.WireGuardProfile
 import com.example.core.ZeroPhoneHomeGuard
+import com.example.dnsblackhole.BlackholeMode
+import com.example.dnsblackhole.DohUpstream
+import com.example.dnsblackhole.EventHorizonEngine
+import com.example.dnsblackhole.EventHorizonState
 import com.example.vpn.VpnConnectionState
 import com.example.vpn.VpnRuntimeState
 import com.example.vpn.WireGuardController
@@ -45,6 +49,7 @@ import java.io.File
 enum class MainTab {
     DASHBOARD,
     OPTIMIZER,
+    BLACKHOLE,
     SYSTEM
 }
 
@@ -84,6 +89,7 @@ class NetMaxViewModel(application: Application) : AndroidViewModel(application) 
     val uiState: StateFlow<NetMaxUiState> = _uiState.asStateFlow()
 
     val vpnState: StateFlow<VpnRuntimeState> = WireGuardController.state
+    val eventHorizonState: StateFlow<EventHorizonState> = EventHorizonEngine.state
     val logEntries: StateFlow<List<DiagnosticLogEntry>> = DiagnosticLogger.entries
     val autoBackgroundCalls: StateFlow<Int> = ZeroPhoneHomeGuard.automaticCallsCount
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
@@ -93,6 +99,7 @@ class NetMaxViewModel(application: Application) : AndroidViewModel(application) 
     init {
         val autoReconnect = storage.isAutoReconnectEnabled()
         WireGuardController.initialize(application, autoReconnect)
+        EventHorizonEngine.initialize(application)
 
         val savedProfiles = storage.loadProfiles()
         val savedSelectedId = storage.getSelectedProfileId()
@@ -525,6 +532,68 @@ class NetMaxViewModel(application: Application) : AndroidViewModel(application) 
 
     fun clearDiagnosticConsole() {
         DiagnosticLogger.clear()
+    }
+
+    // --- Event Horizon AI DNS-Blackhole Actions (100 % Offline / Local Proxy) ---
+
+    fun toggleEventHorizonProxy() {
+        if (EventHorizonEngine.state.value.isProxyRunning) {
+            EventHorizonEngine.stopLocalDnsProxy()
+            postMessage("Event Horizon DNS-Proxy gestoppt.")
+        } else {
+            EventHorizonEngine.startLocalDnsProxy()
+            postMessage("Event Horizon DNS-Proxy gestartet (127.0.0.1).")
+        }
+    }
+
+    fun setBlackholeMode(mode: BlackholeMode) {
+        EventHorizonEngine.setMode(mode)
+    }
+
+    fun setBlackholeUpstream(upstream: DohUpstream) {
+        EventHorizonEngine.setUpstream(upstream)
+    }
+
+    fun setWireGuardKillSwitchArmed(armed: Boolean) {
+        EventHorizonEngine.setWireGuardDropKillSwitchArmed(armed)
+    }
+
+    fun pauseBlackholeFiveMinutes() {
+        EventHorizonEngine.pauseForFiveMinutes()
+        postMessage("DNS-Blackhole für 5 Minuten pausiert.")
+    }
+
+    fun resumeBlackhole() {
+        EventHorizonEngine.resumeImmediately()
+        postMessage("DNS-Blackhole wieder aktiv.")
+    }
+
+    fun testDomainInBlackhole(domain: String, simulatedCnameChain: List<String> = emptyList()) {
+        val trimmed = domain.trim()
+        if (trimmed.isEmpty()) {
+            postMessage("Bitte eine Domain zum Prüfen eingeben.")
+            return
+        }
+        val entry = EventHorizonEngine.evaluateDomainOffline(
+            rawDomain = trimmed,
+            simulatedCnameChain = simulatedCnameChain
+        )
+        postMessage("${entry.decision.badge}: ${entry.domain} (${entry.latencyMicros} µs)")
+    }
+
+    fun whitelistBlackholeDomain(domain: String) {
+        EventHorizonEngine.addUserWhitelist(domain)
+        postMessage("'$domain' auf Whitelist gerettet.")
+    }
+
+    fun blacklistBlackholeDomain(domain: String) {
+        EventHorizonEngine.addUserBlacklist(domain)
+        postMessage("'$domain' dauerhaft ins Blackhole blockiert.")
+    }
+
+    fun clearBlackholeFeed() {
+        EventHorizonEngine.clearRecentEvents()
+        postMessage("Live-DNS-Feed (RAM) gelöscht.")
     }
 
     private fun recomputeQuickAudit() {

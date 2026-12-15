@@ -21,9 +21,6 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
-    <!-- Optional user-triggered Anti-Doze Guard exemption so Android does not kill VPN in standby -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -38,7 +35,6 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.NetMaxPro">
             <intent-filter>

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -136,6 +137,18 @@ fun HelpFaqBottomSheet(
                     "1. Schalte WLAN am Smartphone kurz AUS (auf 5G / LTE wechseln).\n" +
                     "2. Tippe auf „Tunnel starten“ oder „Neustart“.\n" +
                     "3. Öffne kurz eine Webseite – die Anzeige springt auf „vor 1 s“."
+            )
+
+            GuideStepCard(
+                stepBadge = "SCHRITT 5 • EVENT HORIZON",
+                icon = Icons.Rounded.Radar,
+                accent = colors.actionBlue,
+                title = "Event Horizon AI DNS-Blackhole (Offline-KI & Kill-Switch)",
+                body = "Im Tab „Blackhole“ arbeitet eine 100 % lokale RFC-1035 DNS-Blackhole-Engine (ohne Root, ohne HTTPS-MITM, 0 Cloud-Aufrufe):\n" +
+                    "• Zero-Breakage-Whitelist: Online-Banking, OCSP-Zertifikate, NTP-Zeitserver, Core-Logins und lokale Netze (fritz.box, *.local) werden niemals versehentlich blockiert.\n" +
+                    "• Offline-KI (< 2 ms): Erkennt kryptische DGA-Malware per Shannon-Entropie, Tracker-Subdomains, periodisches Beaconing, Typo-Squatting/Punycode (xn--) und getarntes CNAME-Cloaking.\n" +
+                    "• WireGuard-Drop Kill-Switch: Bricht der VPN-Tunnel unerwartet ab, sperrt Event Horizon sofort alle DNS-Anfragen auf 0.0.0.0 und entsperrt automatisch bei sauberem Reconnect.\n" +
+                    "• 1-Klick-Rettung & 5-Minuten-Pause: Tippe auf jeden Eintrag im Live-Feed für die deutsche KI-Erklärung und rette Domains sofort auf deine Whitelist."
             )
 
             GuideStepCard(

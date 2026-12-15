@@ -67,7 +67,7 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `compose app renders dashboard navigates all 3 tabs and keeps zero phone home`() {
+    fun `compose app renders dashboard navigates all 4 tabs and keeps zero phone home`() {
         ZeroPhoneHomeGuard.resetCountersForTest()
 
         composeTestRule.setContent {
@@ -86,6 +86,12 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("nav_tab_optimizer").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("optimizer_screen").assertIsDisplayed()
+
+        // Switch to Event Horizon Blackhole tab
+        composeTestRule.onNodeWithTag("nav_tab_blackhole").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("event_horizon_screen").assertIsDisplayed()
+        assertEquals(0, ZeroPhoneHomeGuard.automaticCallsCount.value)
 
         // Switch to System & Console tab
         composeTestRule.onNodeWithTag("nav_tab_system").performClick()

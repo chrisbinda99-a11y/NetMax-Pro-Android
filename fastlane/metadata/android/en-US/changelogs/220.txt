@@ -1,0 +1,4 @@
+v2.2.0:
+- New: Event Horizon AI DNS-Blackhole (local RFC-1035/RFC-8914 DNS proxy, 100% offline AI, CNAME cloaking detection, Zero-Breakage Whitelist, WireGuard-Drop Kill-Switch).
+- New: Complete Legal, Privacy & Multi-Platform Android Release kit (/legal/, /release/, CycloneDX/SPDX SBOM, SHA256SUMS).
+- Improved: 1-tap RAM feed wipe and in-app Legal & Privacy compliance dialog.

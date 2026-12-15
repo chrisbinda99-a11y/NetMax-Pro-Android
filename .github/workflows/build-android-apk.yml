@@ -6,6 +6,7 @@ name: Build NetMax Pro Android APK
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
     inputs:
       build_release:
@@ -14,9 +15,14 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
 jobs:
   build-apk:
-    name: Test & Build Android APK
+    name: Verify, Test, SBOM & Build Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -55,23 +61,33 @@ jobs:
       - name: Ausfuehrungsrechte fuer Gradle Wrapper setzen
         run: chmod +x ./gradlew
 
-      - name: Unit-Tests ausfuehren (MTU, Parser, Redaction, Zero-Phone-Home)
+      - name: Unit- & Robolectric-UI-Tests ausfuehren
         run: ./gradlew :app:testDebugUnitTest
 
       - name: Debug-APK bauen
         run: ./gradlew :app:assembleDebug
 
-      - name: APK umbenennen in NetMaxPro-Android-debug.apk
+      - name: APK paketieren, Compliance pruefen & SBOM + SHA256SUMS erzeugen
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/NetMaxPro-Android-debug.apk
-          ls -lh dist/NetMaxPro-Android-debug.apk
+          python3 release/verify_android_release.py --emit-sbom dist
+          ls -lh dist/
 
-      - name: Debug-APK als GitHub-Actions-Artifact hochladen
+      - name: GitHub Build Provenance Attestation fuer APK erzeugen
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'dist/NetMaxPro-Android-debug.apk'
+
+      - name: Debug-APK, SBOM & SHA256SUMS als Artifact hochladen
         uses: actions/upload-artifact@v4
         with:
           name: NetMaxPro-Android-debug-apk
-          path: dist/NetMaxPro-Android-debug.apk
+          path: |
+            dist/NetMaxPro-Android-debug.apk
+            dist/SHA256SUMS.txt
+            dist/sbom.cdx.json
+            dist/sbom.spdx.json
           retention-days: 30
 
       - name: Optional Release-APK bauen
@@ -83,12 +99,17 @@ jobs:
         run: |
           ./gradlew :app:assembleRelease
           cp app/build/outputs/apk/release/*.apk dist/NetMaxPro-Android-release.apk || true
+          python3 release/verify_android_release.py --emit-sbom dist
 
       - name: Optional Release-APK hochladen
         if: ${{ inputs.build_release == true }}
         uses: actions/upload-artifact@v4
         with:
           name: NetMaxPro-Android-release-apk
-          path: dist/NetMaxPro-Android-release.apk
+          path: |
+            dist/NetMaxPro-Android-release.apk
+            dist/SHA256SUMS.txt
+            dist/sbom.cdx.json
+            dist/sbom.spdx.json
           if-no-files-found: ignore
           retention-days: 30

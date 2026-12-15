@@ -1,0 +1,4 @@
+v2.2.0:
+- Neu: Event Horizon AI DNS-Blackhole (lokaler RFC-1035/RFC-8914 DNS-Proxy, 100 % Offline-KI, CNAME-Cloaking, Zero-Breakage-Whitelist, WireGuard-Drop Kill-Switch).
+- Neu: Komplettes Rechts-, Datenschutz- & Multi-Plattform-Release-Paket (/legal/, /release/, CycloneDX/SPDX SBOM, SHA256SUMS).
+- Verbessert: 1-Klick-Loeschung fuer fluchtigen RAM-DNS-Feed und In-App Recht-&-Datenschutz-Dialog.

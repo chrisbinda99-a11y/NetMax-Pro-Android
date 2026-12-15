@@ -1,6 +1,6 @@
 # NetMax Pro Android // WireGuard Edition (v2.2.0)
 
-Native Android-App (**Kotlin + Jetpack Compose + Material 3**) passend zur Win11 NetMax Pro Edition (v2.2.0) – mit echter WireGuard-VPN-Engine (`com.wireguard.android:tunnel` / `GoBackend`), wissenschaftlichem Path-MTU-/Config-Optimizer und echtem Android Anti-Doze Guard.
+Native Android-App (**Kotlin + Jetpack Compose + Material 3**) – mit echter WireGuard-VPN-Engine (`com.wireguard.android:tunnel` / `GoBackend`), wissenschaftlichem Path-MTU-/Config-Optimizer, integriertem **Event Horizon AI DNS-Blackhole** (100 % Offline-KI, Zero-MITM, Zero-Breakage) und echtem Android Anti-Doze Guard.
 
 ---
 
@@ -51,15 +51,26 @@ Wenn du zu Hause direkt im WLAN deiner eigenen **FRITZ!Box** bist und gleichzeit
 2. In NetMax Pro auf **Tunnel starten** (oder **Neustart**) tippen.
 3. Kurz eine Webseite öffnen – die Handshake-Anzeige springt auf **`vor 1 s`**.
 
+### 5. Event Horizon AI DNS-Blackhole (Tab „Blackhole“)
+- **Lokaler RFC-1035 DNS-Proxy (Zero-MITM, kein Root):** Antwortet auf gesperrte Tracker/Malware verzögerungsfrei mit `0.0.0.0` (A) / `::` (AAAA) inkl. **RFC 8914 Extended DNS Error** (`15 Blocked` / `17 Filtered`). Erlaubte Anfragen werden auf Wunsch verschlüsselt via **RFC 8484 DoH** (Quad9 / Mullvad / Cloudflare) weitergeleitet und auf verstecktes **CNAME-Cloaking** geprüft.
+- **Sub-Millisekunden Reversed-Domain-Trie & Zero-Breakage-Whitelist:** Schützt Online-Banking, OCSP/CRL-Zertifikatsprüfungen, NTP-Zeitserver, Core-Logins sowie lokale Netze (`fritz.box`, `*.local`, RFC 1918) automatisch vor Fehlblockaden.
+- **100 % Offline On-Device KI (< 2 ms, Zero-Phone-Home):** Analysiert Domains direkt auf dem Gerät via Shannon-Entropie $H(X)$ (DGA-Malware), lexikalischem N-Gramm-Modell, periodischem Beaconing-Detektor, Levenshtein Typo-Squatting & Punycode (`xn--`) sowie adaptivem Anti-Breakage-Lernen.
+- **WireGuard-Drop Kill-Switch:** Bei unerwartetem Abbruch des WireGuard-Tunnels sperrt Event Horizon automatisch alle DNS-Anfragen (`* → 0.0.0.0`) und entsperrt nach sauberer Wiederverbindung.
+- **1-Tap Moduswahl & 5-Minuten-Pause:** Wechsel zwischen *Wissenschaftlich (Zero-Breakage)*, *KI-Strikt* und *Notfall-Kill-Switch* sowie deutsche KI-Erklärung + 1-Klick-Whitelist/Blacklist direkt im Live-Feed.
+
 ---
 
 ## Projektstruktur & Tests
 - `app/src/main/java/com/example/core/`: `KeyRedactor`, `WireGuardConfigParser`, `MtuOptimizerEngine`, `SecureProfileStorage`, `DiagnosticLogger`, `ZeroPhoneHomeGuard`, `NetworkTelemetryCollector`
+- `app/src/main/java/com/example/dnsblackhole/`: `DnsWireCodec` (RFC 1035 + RFC 8914 EDE), `ReversedDomainTrie` & `BuiltInBlackholeRules`, `AiDomainAnalyzer` (100 % Offline-KI), `EventHorizonEngine` (UDP-Proxy, DoH, CNAME-Cloaking, WireGuard-Kill-Switch)
 - `app/src/main/java/com/example/vpn/`: `WireGuardController` (`GoBackend`), `NetMaxTunnelService` (Foreground-Status-Notification), `QrCodeDecoder` (100 % offline ZXing)
-- `app/src/main/java/com/example/ui/`: Material 3 Navy/Slate Theme, `NetMaxViewModel`, `DashboardScreen`, `OptimizerScreen`, `SystemConsoleScreen`, `HelpFaqBottomSheet`, `QrScannerDialog`
-- `.github/workflows/build-android-apk.yml`: Automatischer Test- & APK-Builder auf GitHub Actions
-- `1_KLICK_BUILD_APK.bat`: Lokales Windows-Build-Skript (reines ASCII + CRLF)
+- `app/src/main/java/com/example/ui/`: Material 3 Navy/Slate Theme, `NetMaxViewModel`, `DashboardScreen`, `OptimizerScreen`, `EventHorizonScreen`, `SystemConsoleScreen`, `HelpFaqBottomSheet`, `QrScannerDialog`
+- `.github/workflows/build-android-apk.yml`: Automatischer Test-, SBOM-, SHA256-, Attestation- & APK-Builder auf GitHub Actions
+- `legal/`: Komplettes DE/EN Rechts- & Compliance-Paket (`PRIVACY.md`, `EULA_AND_DISCLAIMER_DE_EN.md`, `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `IMPRINT_TEMPLATE_DE.md`)
+- `release/` & `fastlane/metadata/android/`: Upload-Pakete für F-Droid/IzzyOnDroid, Obtainium, Google Play (Data Safety & Store Kit), Portale (`pad_android_metadata.xml`), `UPLOAD_SAFETY_CHECKLIST.md` & `verify_android_release.py`
+- `1_KLICK_BUILD_APK.bat`: Lokales Build-Skript (reines ASCII + CRLF)
 - Alle Unit- & Robolectric-UI-Tests ausführen: `./gradlew :app:testDebugUnitTest`
+- Release- & Compliance-Check ausführen: `python3 release/verify_android_release.py`
 
 ---
 

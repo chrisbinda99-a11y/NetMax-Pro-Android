@@ -1,9 +1,10 @@
 <resources>
     <string name="app_name">NetMax Pro</string>
-    <string name="app_subtitle">WireGuard Edition v2.2.0</string>
     <string name="nav_dashboard">Dashboard</string>
-    <string name="nav_optimizer">VPN-Optimizer</string>
-    <string name="nav_system">System &amp; Konsole</string>
+    <string name="nav_optimizer">Optimizer</string>
+    <string name="nav_blackhole">Blackhole</string>
+    <string name="nav_system">System</string>
+    <string name="cd_blackhole_toggle">Event Horizon DNS-Blackhole starten oder stoppen</string>
     <string name="cd_help_faq">Hilfe und Handshake-FAQ öffnen</string>
     <string name="cd_vpn_toggle">WireGuard-Tunnel starten oder stoppen</string>
     <string name="cd_vpn_restart">WireGuard-Tunnel neu starten</string>
@@ -13,7 +14,6 @@
     <string name="cd_copy_log">Anonymisiertes Log in die Zwischenablage kopieren</string>
     <string name="cd_clear_log">Diagnose-Konsole leeren</string>
     <string name="cd_close_dialog">Schließen</string>
-    <string name="cd_status_indicator">Verbindungsstatus-Anzeige</string>
     <string name="cd_developer_avatar">Entwickler-Avatar Tiktakticus</string>
     <string name="notification_channel_name">NetMax Pro VPN-Status</string>
     <string name="notification_channel_desc">Zeigt aktiven WireGuard-Tunnel, Latenz, MTU und Trennen-Aktion an.</string>

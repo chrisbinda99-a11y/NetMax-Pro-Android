@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Tiktakticus
+# F-Droid / IzzyOnDroid Recipe Template for NetMax Pro Android
+
+Categories:
+  - Connectivity
+  - Security
+License: MIT
+AuthorName: Tiktakticus
+SourceCode: https://github.com/OWNER/NetMax-Pro-Android
+IssueTracker: https://github.com/OWNER/NetMax-Pro-Android/issues
+Changelog: https://github.com/OWNER/NetMax-Pro-Android/releases
+
+AutoName: NetMax Pro
+Summary: WireGuard VPN Optimizer & Offline AI DNS-Blackhole (Zero-Phone-Home)
+
+RepoType: git
+Repo: https://github.com/OWNER/NetMax-Pro-Android.git
+
+Builds:
+  - versionName: 2.2.0
+    versionCode: 220
+    commit: v2.2.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+CurrentVersion: 2.2.0
+CurrentVersionCode: 220

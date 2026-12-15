@@ -3,6 +3,7 @@
 
 package com.example.ui.components
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,6 +35,7 @@ import com.example.ui.theme.LocalNetMaxColors
  * Automatically loads `res/drawable/tiktakticus_avatar.(webp|png|jpg)` when present,
  * falling back cleanly to a styled circular badge icon without resource conflicts.
  */
+@SuppressLint("DiscouragedApi")
 @Composable
 fun TiktakticusAvatar(
     size: Dp,
